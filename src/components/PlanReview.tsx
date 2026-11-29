@@ -39,7 +39,7 @@ const draftFrom = (c: FactoryContract): Draft => ({
   screens: c.screens.map((s) => ({ ...s })),
   authRequired: c.auth?.required !== false,
   paymentsEnabled: Boolean(c.payments?.enabled),
-  provider: c.payments?.provider === 'flutterwave' ? 'flutterwave' : 'paystack',
+  provider: c.payments?.provider === 'paystack' ? 'paystack' : 'flutterwave',
   products: (c.payments?.products || []).map((p) => ({ name: p.name, naira: String(p.amountKobo / 100), purpose: p.purpose })),
   capabilities: [...(c.capabilities || [])],
   projectType: c.projectType || 'app',
@@ -248,8 +248,8 @@ export default function PlanReview({ job, onUpdate }: { job: FactoryJob; onUpdat
             <div className="space-y-2 pl-6">
               <div className="flex gap-2" role="radiogroup" aria-label="Payment provider">
                 {([
-                  ['paystack', 'Paystack'],
                   ['flutterwave', 'Flutterwave'],
+                  ['paystack', 'Paystack'],
                 ] as const).map(([value, label]) => (
                   <button
                     key={value}
