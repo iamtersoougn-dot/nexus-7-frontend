@@ -242,7 +242,7 @@ export interface FactoryJob {
   transitions: number;
   events: JobEvent[];
   contract?: FactoryContract;
-  verification?: { mode: 'syntax' | 'full'; ok: boolean; issues: VerificationIssue[]; tests?: { passed: number; failed: number }; quality?: QualityReport };
+  verification?: { mode: 'syntax' | 'full'; ok: boolean; issues: VerificationIssue[]; tests?: { passed: number; failed: number }; quality?: QualityReport; checkedAt?: string };
   previewReady: boolean;
   previewPath?: string;
   redactions: number;
