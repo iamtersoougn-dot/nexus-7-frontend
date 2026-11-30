@@ -11,7 +11,7 @@ export default function DeployCard({
   published,
   refreshKey,
   paymentsEnabled,
-  paymentProvider = 'paystack',
+  paymentProvider = 'flutterwave',
 }: {
   projectId: string;
   published: boolean;
