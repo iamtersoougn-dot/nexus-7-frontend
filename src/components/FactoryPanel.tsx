@@ -16,6 +16,7 @@ import {
 import PlanReview from './PlanReview';
 import DeployCard from './DeployCard';
 import AppProfileCard from './AppProfileCard';
+import AiBudgetBar from './AiBudgetBar';
 
 const STAGES: Array<{ id: StageId; label: string; hint: string }> = [
   { id: 'contract', label: 'Contract', hint: 'Shared types & module signatures' },
@@ -311,7 +312,7 @@ export default function FactoryPanel() {
 
   // The queue at a glance (what is writing, checking, waiting, and plans to approve). Refreshed every few seconds
   // while anything is in progress, so the project list keeps up with builds other than the one that is open.
-  const queueBusy = Boolean(queue && (queue.active > 0 || queue.awaitingReview > 0));
+  const queueBusy = Boolean(queue && (queue.active > 0 || queue.awaitingReview > 0 || queue.ai?.waitingCalls));
   const queueSignature = useRef<string | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -973,6 +974,7 @@ export default function FactoryPanel() {
                 </button>
               </div>
             </div>
+            {queue?.ai && <AiBudgetBar budget={queue.ai} onChange={(ai) => setQueue((q) => (q ? { ...q, ai } : q))} />}
             {queue && (queue.active > 0 || queue.awaitingReview > 0 || queue.pause || queue.key?.waitingCalls) && (
               <div className="px-5 py-3 border-b border-zinc-800 bg-zinc-950/60 space-y-2" role="status" aria-label="Build queue">
                 <p className="text-[10px] font-mono text-zinc-400 leading-relaxed">

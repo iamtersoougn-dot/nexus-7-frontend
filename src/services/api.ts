@@ -361,7 +361,30 @@ export interface QueueOverview {
   awaitingReview: number;
   pause: { until: string; waitingCalls: number } | null;
   key?: LlmKeyStatus;
+  /** Today's AI use, the daily caps and the pause switch (older backends leave it out). */
+  ai?: AiBudget;
 }
+
+export interface AiBudget {
+  timezone: string;
+  today: { day: string; calls: number; inputTokens: number; outputTokens: number; costUsd: number };
+  /** null = no cap. setInApp: the caps were changed in the app (they win over .env). */
+  limits: { maxCalls: number | null; maxUsd: number | null; setInApp: boolean };
+  paused: { since: string; by?: string } | null;
+  blocked: { kind: 'paused' | 'cap'; message: string; until?: string } | null;
+  /** Build steps waiting for Resume, a new day or a higher cap. */
+  waitingCalls: number;
+  resetsAt: string;
+  history: Array<{ day: string; calls: number; costUsd: number }>;
+}
+
+/** Pause all AI work: no new AI call starts; builds wait in place until Resume. */
+export const pauseAi = () => request<{ success: boolean } & AiBudget>('/api/factory/pause', { method: 'POST', body: '{}' });
+export const resumeAi = () => request<{ success: boolean } & AiBudget>('/api/factory/resume', { method: 'POST', body: '{}' });
+/** Set the daily caps: a number sets it, 0 = no cap, null = back to the .env setting. */
+export const setAiLimits = (limits: { maxCalls?: number | null; maxUsd?: number | null }) =>
+  request<{ success: boolean } & AiBudget>('/api/factory/ai-limits', { method: 'PUT', body: JSON.stringify(limits) });
+
 export interface QueueEntry {
   id: string;
   name: string;
